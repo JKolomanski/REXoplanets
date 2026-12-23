@@ -8,7 +8,8 @@ plot_star_system(
   planet_data,
   spectral_type = " ",
   habitable_zone = c(0, 0),
-  show_legend = FALSE
+  show_legend = FALSE,
+  orbit_offsets = NULL
 )
 }
 \arguments{
@@ -26,6 +27,9 @@ Accepted values: \code{O}, \code{B}, \code{A}, \code{F}, \code{G}, \code{K}, \co
 Inner and outer habitable zone edges in AU.}
 
 \item{show_legend}{Optional bool value, whether to show plot legend.}
+
+\item{orbit_offsets}{Optional numeric vector of angular orbit positions (in radians)
+matching the rows of \code{planet_data}. If \code{NULL}, positions are randomized.}
 }
 \value{
 A ggplot2 object representing the planetary system visualization.

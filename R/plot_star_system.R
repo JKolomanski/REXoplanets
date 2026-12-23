@@ -21,6 +21,8 @@
 #' @param habitable_zone Optional numeric vector containing 2 values:
 #'   Inner and outer habitable zone edges in AU.
 #' @param show_legend Optional bool value, whether to show plot legend.
+#' @param orbit_offsets Optional numeric vector of angular orbit positions (in radians)
+#'   matching the rows of `planet_data`. If `NULL`, positions are randomized.
 #'
 #' @returns A ggplot2 object representing the planetary system visualization.
 #'
@@ -44,13 +46,25 @@ plot_star_system = function(
   planet_data,
   spectral_type = " ",
   habitable_zone = c(0, 0),
-  show_legend = FALSE
+  show_legend = FALSE,
+  orbit_offsets = NULL
 ) {
   assert_data_frame(planet_data)
   assert_numeric(habitable_zone, len = 2)
   assert_names(colnames(planet_data), must.include = c("pl_orbsmax", "pl_rade", "pl_dens"))
   assert_character(spectral_type, len = 1, any.missing = FALSE)
   assert_choice(spectral_type, choices = c(" ", "O", "B", "A", "F", "G", "K", "M"))
+  assert_numeric(
+    orbit_offsets,
+    len = nrow(planet_data),
+    any.missing = FALSE,
+    finite = TRUE,
+    null.ok = TRUE
+  )
+
+  if (is.null(orbit_offsets)) {
+    orbit_offsets = runif(nrow(planet_data), min = 0, max = 2 * pi)
+  }
 
   # Create data frame for plotting the star system:
   # First row is always the host star and following rows are the planets.
@@ -59,7 +73,7 @@ plot_star_system = function(
   #    - ensure star is the largest object with size 17
   #    - map color based on spectral type or density
   plot_data = data.frame(
-    orbit_offset = c(0, runif(nrow(planet_data), min = 0, max = 2 * pi), 0, 0),
+    orbit_offset = c(0, orbit_offsets, 0, 0),
     pl_orbsmax = c(0, .rescale_orbsmax(c(
       planet_data$pl_orbsmax,
       min(habitable_zone),

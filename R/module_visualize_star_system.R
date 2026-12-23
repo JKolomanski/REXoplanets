@@ -24,6 +24,11 @@ visualize_star_system_server = function(id, plot_data, show_hz, show_legend) {
   shiny::moduleServer(id, function(input, output, session) {
     logger::log_trace("{id} rendering star system plot")
 
+    orbit_offsets = shiny::reactive({
+      shiny::req(plot_data())
+      stats::runif(nrow(plot_data()), min = 0, max = 2 * pi)
+    })
+
     output$system_plot = shiny::renderPlot({
       shiny::req(plot_data())
 
@@ -36,7 +41,8 @@ visualize_star_system_server = function(id, plot_data, show_hz, show_legend) {
         plot_data(),
         spectral_type = classify_star_spectral_type(plot_data()[["st_teff"]][1]),
         habitable_zone = hz,
-        show_legend = show_legend()
+        show_legend = show_legend(),
+        orbit_offsets = orbit_offsets()
       )
     })
   })
